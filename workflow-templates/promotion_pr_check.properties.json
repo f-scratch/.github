@@ -1,0 +1,4 @@
+{
+  "name": "Promotion PR Check",
+  "description": "develop_YYYYMMDD・release-*向けのPRに、向き先のリリース日より後の改修が混入していないかを検査します。"
+}

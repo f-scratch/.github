@@ -1,0 +1,26 @@
+name: Promotion PR Check
+description: 昇格PR・リリースブランチ向けPRに、向き先のリリース日より後の改修が混入していないかを検査する
+
+inputs:
+  token:
+    description: PRの参照とコメントに使用するGitHub token
+    required: true
+  release-date:
+    description: 向き先のリリース日（YYYY-MM-DD）。指定すると他の決め方より優先する
+    required: false
+    default: ""
+  targets-file:
+    description: 開発対象一覧を書き出したJSONファイル（{id, aliases, release_date}の配列）。指定が無いときはPRのマイルストーンだけで判定する
+    required: false
+    default: ""
+  dry-run:
+    description: trueのときPRへコメントしない
+    required: false
+    default: "false"
+outputs:
+  result:
+    description: pass / warn / fail
+
+runs:
+  using: node24
+  main: src/index.js

@@ -1,0 +1,58 @@
+name: Promotion PR Check
+
+on:
+  workflow_call:
+    inputs:
+      release-date:
+        description: 向き先のリリース日（YYYY-MM-DD）。指定すると他の決め方より優先する
+        required: false
+        type: string
+        default: ""
+      targets-repo:
+        description: 開発対象一覧を書き出した JSON を置いたリポジトリ（owner/name）。空ならマイルストーンだけで判定する
+        required: false
+        type: string
+        default: ""
+      targets-path:
+        description: targets-repo 内の JSON のパス
+        required: false
+        type: string
+        default: ""
+      targets-ref:
+        description: targets-repo の ref
+        required: false
+        type: string
+        default: ""
+jobs:
+  promotion-check:
+    name: promotion-pr-check
+    runs-on: ubuntu-latest
+    concurrency:
+      group: promotion-pr-check-${{ github.repository }}-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: fetch release targets
+        if: ${{ inputs.targets-repo != '' && inputs.targets-path != '' }}
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: ${{ inputs.targets-repo }}
+          ref: ${{ inputs.targets-ref }}
+          path: .promotion-targets
+          token: ${{ secrets.BUNDLE_GITHUB__COM }}
+          persist-credentials: false
+          sparse-checkout: ${{ inputs.targets-path }}
+          sparse-checkout-cone-mode: false
+      - name: check promotion pr
+        uses: f-scratch/.github/actions/promotion-check@master
+        with:
+          token: ${{ github.token }}
+          release-date: ${{ inputs.release-date }}
+          targets-file: ${{ inputs.targets-repo != '' && format('.promotion-targets/{0}', inputs.targets-path) || '' }}
