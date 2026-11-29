@@ -51,7 +51,8 @@ jobs:
           sparse-checkout: ${{ inputs.targets-path }}
           sparse-checkout-cone-mode: false
       - name: check promotion pr
-        uses: f-scratch/.github/actions/promotion-check@master
+        # TODO(IMP_BD000304): 統合ブランチでの動作確認用。master へマージする前に @master へ戻す
+        uses: f-scratch/.github/actions/promotion-check@feat/IMP_BD000304_release_control
         with:
           token: ${{ github.token }}
           release-date: ${{ inputs.release-date }}
