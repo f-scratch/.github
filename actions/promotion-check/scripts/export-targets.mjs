@@ -25,6 +25,7 @@ const targetRows = [];
 if (process.env.SPREADSHEET_ID) {
   const cfg = parse(need("COLUMNS"));
   const idCols = (cfg.id ?? "").split(",").filter(Boolean);
+  if (!cfg.date || !idCols.length) throw new Error("COLUMNS に id= と date= が要ります");
   const { lists, rows } = await columns(need("SPREADSHEET_ID"), need("SHEET_NAME"), [cfg.date, ...idCols], Number(cfg["first-row"] ?? 2));
   for (let i = 0; i < rows; i++) {
     const ids = lists.slice(1).map((l) => String(l[i] ?? "").trim());
@@ -35,6 +36,7 @@ if (process.env.SPREADSHEET_ID) {
 const ngRows = [];
 if (process.env.NG_SPREADSHEET_ID) {
   const cfg = parse(need("NG_COLUMNS"));
+  if (!cfg.id) throw new Error("NG_COLUMNS に id= がありません");
   const keys = ["id", "date", "date2", "depends", "approved", "moved"].filter((k) => cfg[k]);
   const { lists, rows } = await columns(need("NG_SPREADSHEET_ID"), need("NG_SHEET_NAME"), keys.map((k) => cfg[k]), Number(cfg["first-row"] ?? 2));
   const col = Object.fromEntries(keys.map((k, n) => [k, lists[n]]));
@@ -44,4 +46,7 @@ if (process.env.NG_SPREADSHEET_ID) {
 }
 
 if (!targetRows.length && !ngRows.length) throw new Error("読む対象がありません（SPREADSHEET_ID か NG_SPREADSHEET_ID を設定してください）");
-process.stdout.write(`${JSON.stringify(buildTargets({ targetRows, ngRows }))}\n`);
+const targets = buildTargets({ targetRows, ngRows });
+// 設定ミスで空の JSON を出すと、検査が実質ノーチェックになるので失敗にする
+if (!targets.length) throw new Error("書き出すエントリが 0 件です。列の指定を確認してください");
+process.stdout.write(`${JSON.stringify(targets)}\n`);

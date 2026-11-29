@@ -43,11 +43,17 @@ export function ngEntries(rows, lookup) {
   return out;
 }
 
+// ID の表記ゆれ（大文字小文字・前後の空白）をそろえる。lib.js の targetsFromJson と同じ規則
+const idKey = (id) => {
+  const t = String(id).trim();
+  return t.toLowerCase().startsWith("bd4_ng") ? t.toLowerCase() : t.toUpperCase();
+};
+
 // 日付を引くための表（同じ ID は新しい日付）
 export function dateIndex(entries) {
   const map = new Map();
-  for (const e of entries) for (const id of [e.id, ...(e.aliases ?? [])]) map.set(id, laterDate(map.get(id), e.release_date));
-  return (id) => (id ? map.get(id) ?? null : null);
+  for (const e of entries) for (const id of [e.id, ...(e.aliases ?? [])]) if (id) map.set(idKey(id), laterDate(map.get(idKey(id)), e.release_date));
+  return (id) => (id ? map.get(idKey(id)) ?? null : null);
 }
 
 // 開発対象一覧とNG一覧から、検査が読むエントリを作る。

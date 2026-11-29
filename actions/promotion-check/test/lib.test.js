@@ -155,3 +155,14 @@ test("CHORE だけのPRは対象外、他のIDが混ざれば対象", () => {
   assert.equal(isChoreOnly("[IMP_BD1] x (CHORE1)"), false);
   assert.equal(isChoreOnly("no id"), false);
 });
+
+test("targetsFromJson: 同じIDは新しい日付を取り、日付なしの行で消さない。別名も同じ規則", () => {
+  const m = targetsFromJson([
+    { id: "IMP_BD900301", aliases: ["DEV900301"], release_date: "2026-12-03" },
+    { id: "IMP_BD900301", release_date: "2026-12-16" },
+    { id: "imp_bd900301", release_date: null },
+    { id: "DEV900301", release_date: "2026-11-18" },
+  ]);
+  assert.equal(m.get("IMP_BD900301").release_date, "2026-12-16");
+  assert.equal(m.get("DEV900301").release_date, "2026-12-03");
+});

@@ -75,3 +75,11 @@ test("NG改修のPRを判定する: 後の日付は失敗、前の日付は通�
   assert.deepEqual(r.ok.map((o) => o.number), [2]);
   assert.deepEqual(r.warnings.map((w) => w.number), [3]);
 });
+
+test("開発対象一覧のIDに表記ゆれ（小文字・空白）があっても、NG一覧から日付を引ける", () => {
+  const m = targetsFromJson(buildTargets({
+    targetRows: [{ ids: [" imp_bd900011 "], date: "2026-12-16" }],
+    ngRows: [{ id: "bd4_ng_900012", approved: true, moved: "IMP_BD900011" }],
+  }));
+  assert.equal(m.get("bd4_ng_900012").release_date, "2026-12-16");
+});

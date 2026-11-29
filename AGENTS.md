@@ -26,7 +26,7 @@ f-scratch org 共通の GitHub 設定を置くリポジトリ。中身は次の 
 
 - `actions/cycle-pr/src/`: `config.js`（`.github/cycle-pr.yml` の検証）、`planner.js`（作成すべき PR 経路の計算）、`versioned-branches.js`（Sprint/integration 番号の比較）、`index.js`（GitHub API 呼び出し）
 - `actions/cycle-pr/test/`: 上記のユニットテスト
-- `actions/promotion-check/`: `src/lib.js`（判定ロジック）、`src/index.js`（GitHub API・git の呼び出し）、`scripts/export-targets.mjs`（開発対象一覧の書き出し）、`test/`
+- `actions/promotion-check/`: `src/lib.js`（判定ロジック）、`src/index.js`（GitHub API・git の呼び出し）、`scripts/export-targets.mjs`（開発対象一覧・NG一覧の書き出し）、`test/`
 - `actions/cycle-pr/dist/`: `ncc` でビルドしたバンドル。action はこれを実行する
 - `.github/workflows/test-cycle-pr.yml`: cycle-pr の CI
 
