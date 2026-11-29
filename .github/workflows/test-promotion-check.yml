@@ -1,0 +1,32 @@
+name: Test Promotion Check
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/promotion-pr-check.yml
+      - .github/workflows/test-promotion-check.yml
+      - actions/promotion-check/**
+  push:
+    branches:
+      - master
+    paths:
+      - .github/workflows/promotion-pr-check.yml
+      - .github/workflows/test-promotion-check.yml
+      - actions/promotion-check/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Run unit tests
+        working-directory: actions/promotion-check
+        run: npm test

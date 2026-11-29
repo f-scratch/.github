@@ -1,0 +1,25 @@
+name: Promotion PR Check
+
+on:
+  pull_request:
+    branches:
+      - 'develop_[0-9]*'
+      - release-stg
+      - release-stg01
+      - release-rc
+      - release-prd
+    types:
+      - opened
+      - reopened
+      - synchronize
+      - edited
+      - milestoned
+      - demilestoned
+
+jobs:
+  promotion-check:
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: f-scratch/.github/.github/workflows/promotion-pr-check.yml@master
+    secrets: inherit

@@ -1,0 +1,28 @@
+name: guard integration refs
+
+# 統合ブランチでの動作確認用に書き換えた参照が、master へ入らないようにする
+on:
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: no non-master refs to this repository
+        run: |
+          set -u
+          bad=$(grep -rnE 'f-scratch/\.github[^ ]*@' .github/workflows workflow-templates --exclude=guard-integration-refs.yml | grep -vE '@master([[:space:]]|$)' || true)
+          todo=$(grep -rn 'TODO(IMP_BD[0-9]*)' .github/workflows workflow-templates --exclude=guard-integration-refs.yml || true)
+          if [ -n "$bad$todo" ]; then
+            echo "master に入る前に @master へ戻してください:"
+            echo "$bad"
+            echo "$todo"
+            exit 1
+          fi

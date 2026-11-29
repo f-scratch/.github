@@ -10,7 +10,9 @@ f-scratch org 共通の GitHub 設定を置くリポジトリ。中身は次の 
 - `workflow-templates/`: org の各リポジトリが「Actions → New workflow」から取り込む workflow テンプレート（`*.yml` と同名の `*.properties.json` がペア）
   - `add_bdash4_project.yml`: `develop**` / `release-*` 向け PR を org project 23 に追加する
   - `create_cycle_pr.yml`: 共有 workflow `cycle-pr.yml` を呼び出す
+  - `promotion_pr_check.yml`: 共有 workflow `promotion-pr-check.yml` を呼び出し、昇格PR・リリースブランチ向けPRの混入を検査する
   - `manage_test_branches.yml`: 毎日 `test/it-YYYYMMDD` を `develop` から作り、7 日より古いものを削除する
+- `actions/promotion-check/` と `.github/workflows/promotion-pr-check.yml`: 向き先のリリース日より後の改修の混入を検査する共有 action / reusable workflow。仕様は [actions/promotion-check/README.md](actions/promotion-check/README.md)。依存なしの Node.js（`dist/` なし）、テストは `cd actions/promotion-check && npm test`
 - `actions/cycle-pr/` と `.github/workflows/cycle-pr.yml`: Sprint・integration・release ブランチ間に不足している PR を作る共有 action / reusable workflow。仕様は [actions/cycle-pr/README.md](actions/cycle-pr/README.md)
 
 ## 技術スタック
@@ -24,6 +26,7 @@ f-scratch org 共通の GitHub 設定を置くリポジトリ。中身は次の 
 
 - `actions/cycle-pr/src/`: `config.js`（`.github/cycle-pr.yml` の検証）、`planner.js`（作成すべき PR 経路の計算）、`versioned-branches.js`（Sprint/integration 番号の比較）、`index.js`（GitHub API 呼び出し）
 - `actions/cycle-pr/test/`: 上記のユニットテスト
+- `actions/promotion-check/`: `src/lib.js`（判定ロジック）、`src/index.js`（GitHub API・git の呼び出し）、`scripts/export-targets.mjs`（開発対象一覧・NG一覧の書き出し）、`test/`
 - `actions/cycle-pr/dist/`: `ncc` でビルドしたバンドル。action はこれを実行する
 - `.github/workflows/test-cycle-pr.yml`: cycle-pr の CI
 
