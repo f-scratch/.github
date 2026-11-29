@@ -17,15 +17,20 @@ export function laterDate(a, b) {
   return a >= b ? a : b;
 }
 
-// 開発対象一覧の行 {ids: [先頭が主ID, 残りは別名], date} → エントリ
+// キャンセルされた行は、改修ID → リリース日の対応に入れない（別の日付で重複して失敗の原因になるため）
+export const CANCELED = "キャンセル";
+const isCanceled = (status) => String(status ?? "").trim() === CANCELED;
+
+// 開発対象一覧の行 {ids: [先頭が主ID, 残りは別名], date, status?} → エントリ
 export function targetEntries(rows) {
   return rows
+    .filter((r) => !isCanceled(r.status))
     .map((r) => ({ ids: r.ids.filter(Boolean), date: r.date ?? null }))
     .filter((r) => r.ids.length)
     .map((r) => ({ id: r.ids[0], aliases: r.ids.slice(1), release_date: r.date }));
 }
 
-// NG一覧の行 {id, primary, secondary, approved, moved, depends} → エントリ
+// NG一覧の行 {id, primary, secondary, approved, moved, depends, status?} → エントリ
 //   日付: primary があればそれ、無ければ secondary、
 //         それも無く approved が真で moved が ID なら moved の ID のリリース日、
 //         それも無ければ depends（開発対象一覧ID）のリリース日、決まらなければ null
@@ -33,6 +38,7 @@ export function targetEntries(rows) {
 export function ngEntries(rows, lookup) {
   const out = [];
   for (const r of rows) {
+    if (isCanceled(r.status)) continue;
     const ids = cellIds(r.id);
     if (!ids.length) continue;
     let date = cellDate(r.primary) ?? cellDate(r.secondary);

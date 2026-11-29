@@ -83,3 +83,32 @@ test("開発対象一覧のIDに表記ゆれ（小文字・空白）があって
   }));
   assert.equal(m.get("bd4_ng_900012").release_date, "2026-12-16");
 });
+
+test("ステータスが「キャンセル」の行は、対応に入れない（開発対象一覧・NG一覧とも）", () => {
+  const m = targetsFromJson(buildTargets({
+    targetRows: [
+      { ids: ["IMP_BD900021"], date: "2026-12-16", status: "キャンセル" },
+      { ids: ["IMP_BD900021"], date: "2026-12-03", status: "開発中" },
+      { ids: ["IMP_BD900022"], date: "2026-12-16", status: " キャンセル " },
+    ],
+    ngRows: [{ id: "bd4_ng_900023", primary: d("2026-12-16"), status: "キャンセル" }, { id: "bd4_ng_900024", primary: d("2026-12-03"), status: "改修確認完了" }],
+  }));
+  assert.equal(m.get("IMP_BD900021").release_date, "2026-12-03");
+  assert.equal(m.has("IMP_BD900022"), false);
+  assert.equal(m.has("bd4_ng_900023"), false);
+  assert.equal(m.get("bd4_ng_900024").release_date, "2026-12-03");
+});
+
+test("キャンセル行にだけ日付がある改修は、判定では一覧に無い扱い（マイルストーンが無ければ警告のみ）", () => {
+  const targets = targetsFromJson(buildTargets({ targetRows: [
+    { ids: ["IMP_BD900031"], date: "2026-12-16", status: "キャンセル" },
+    { ids: ["IMP_BD900032"], date: "2026-12-16", status: "キャンセル" },
+    { ids: ["IMP_BD900032"], date: null, status: "開発中" },
+  ] }));
+  const r = judge({ items: [
+    { number: 1, title: "[IMP_BD900031] x", milestone: null },
+    { number: 2, title: "[IMP_BD900032] x", milestone: null },
+  ], targetDate: "2026-12-03", targets });
+  assert.equal(r.violations.length, 0);
+  assert.deepEqual(r.warnings.map((w) => w.number).sort(), [1, 2]);
+});
