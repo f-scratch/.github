@@ -200,7 +200,9 @@ export function targetsFromJson(list) {
   for (const t of list) {
     for (const id of [t.id, ...(t.aliases ?? [])].filter(Boolean)) {
       const key = id.toLowerCase().startsWith("bd4_ng") ? id.toLowerCase() : id.toUpperCase();
-      map.set(key, { id: key, release_date: t.release_date || null });
+      const prev = map.get(key);
+      const date = t.release_date || null;
+      map.set(key, { id: key, release_date: !prev?.release_date ? date : !date ? prev.release_date : prev.release_date >= date ? prev.release_date : date });
     }
   }
   return map;

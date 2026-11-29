@@ -43,6 +43,13 @@ JSON の作り方（`scripts/export-targets.mjs`）は、閲覧権限だけの�
 - **推奨**: bdash-release（または専用の非公開リポジトリ）の Actions が1時間ごとに一覧を読み、`targets.json`（ID とリリース日だけ）をコミットする。Google への認証は Workload Identity Federation（キー無し）でそのリポジトリ1つに閉じる。各リポジトリは、すでに渡している `BUNDLE_GITHUB__COM` でその JSON を読む（workflow の `targets-repo` / `targets-path` / `targets-ref`）。各リポジトリに Google の権限を配らずに済む
 - 代替: 各リポジトリの Actions が毎回 Workload Identity Federation でトークンを取る。呼び出し側に `id-token: write` が要り、リポジトリごとに信頼設定が要る
 
+NG 改修（`bd4_ng_…` や NG 由来の `IMP_BD…`）の改修ID は、NG一覧のシートから引く。`export-targets.mjs` は開発対象一覧に加えて NG一覧も読み（`NG_SPREADSHEET_ID` / `NG_SHEET_NAME` / `NG_COLUMNS`）、改修ID → リリース日の対応に足す。シート ID・列の位置は環境変数で渡し、このリポジトリには書かない。
+
+- 日付の決め方: リリース日（PD修正）があればそれ、無ければリリース日（開発対象一覧）。どちらも無く、申し送りが承認済みで起票先の開発ID があれば、その ID のリリース日。それも無ければ、開発対象一覧ID のリリース日。決まらなければ日付なし（要確認の警告のみ）
+- 1 つのセルに複数の ID があれば、すべてに同じ日付を付ける
+- 同じ ID が複数行にあって日付が違うときは、新しい日付を取る（決まらない行で日付を消さない）
+- 一覧に無い・日付が決まらない改修は、これまでどおり警告のみ。失敗にはしない
+
 どちらもまだ設定していない（secret は未登録）。
 
 ## 注意
