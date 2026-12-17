@@ -124,7 +124,7 @@ jobs:
           RELEASE_PROCEDURE_TEMPLATE: ${{ inputs.release-procedure-template }}
           RELEASE_CONTINGENCY_TEMPLATE: ${{ inputs.release-contingency-template }}
         run: |
-          pr_url=$(gh pr create -B "release-stg01" -H "release-stg" -l UT -t "stg to stg01" -F "$RELEASE_PROCEDURE_TEMPLATE")
+          pr_url=$(gh pr create -B "release-stg01" -H "release-stg" -l UT,cycle -t "stg to stg01" -F "$RELEASE_PROCEDURE_TEMPLATE")
           pr_number="${pr_url##*/}"
           if [[ -f "$RELEASE_CONTINGENCY_TEMPLATE" ]]; then
             gh pr comment "$pr_number" -F "$RELEASE_CONTINGENCY_TEMPLATE"
@@ -139,7 +139,7 @@ jobs:
           GH_TOKEN: ${{ secrets.BUNDLE_GITHUB__COM }}
       - name: create stg01 to rc pr
         if: ${{ github.ref_name == 'release-stg01' && steps.check_stg01_to_rc.outputs.count == 0 }}
-        run: gh pr create -B "release-rc" -H "release-stg01" -l RC -t "🔥 stg01 to rc" -b ""
+        run: gh pr create -B "release-rc" -H "release-stg01" -l RC,cycle -t "🔥 stg01 to rc" -b ""
         env:
           GH_TOKEN: ${{ secrets.BUNDLE_GITHUB__COM }}
       - name: get oldest develop branch
